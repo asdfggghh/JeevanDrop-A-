@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About Us — JeevanDrop</title>
+  <meta name="description" content="Learn more about Team Codex and the mission behind JeevanDrop Digital Blood Donation Network."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 min-h-screen overflow-x-hidden transition-colors duration-300">
+
+  
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="about.html" class="nav-link text-red-600 font-bold" data-i18n="nav_about">About</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="bloodbank.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_bloodbank">Blood Banks</a>
+        <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+        <a href="dashboard.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+        <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+        <a href="emergency.html" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white" data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-6 pt-32 pb-20">
+    
+    <div class="text-center mb-20 animate-fade-in">
+      <h1 class="text-5xl md:text-6xl font-black text-slate-900 dark:text-white mb-6" data-i18n="about_title">About <span class="text-red-600">JeevanDrop</span></h1>
+      <p class="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed" data-i18n="hero_subtitle">
+        JeevanDrop is a mission-driven platform designed to bridge the gap between blood donors and recipients using state-of-the-art technology.
+      </p>
+    </div>
+
+    
+    <div class="grid md:grid-cols-2 gap-12 items-center mb-32">
+      <div class="relative">
+        <div class="absolute -inset-4 bg-gradient-to-r from-blood-500 to-rose-600 rounded-3xl blur-2xl opacity-20 dark:opacity-40 animate-pulse"></div>
+        <div class="relative glass rounded-3xl p-8 border border-white/20 overflow-hidden">
+          <div class="flex items-center gap-6 mb-8">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-blood-500 to-rose-600 flex items-center justify-center text-white shadow-lg">
+              <span class="text-3xl font-bold">C</span>
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-slate-900 dark:text-white" data-i18n="team_name">Team Codex</h2>
+              <p class="text-blood-500 font-bold tracking-widest text-xs uppercase" data-i18n="about_team_title">Innovative Developers</p>
+            </div>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="flex items-center gap-4 group">
+              <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xl overflow-hidden border-2 border-blood-500/20 group-hover:border-blood-500 transition-colors">
+                👨‍💻
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-tighter" data-i18n="team_member_title">Lead Developer</p>
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200" data-i18n="team_member_name">Akash Omar</h3>
+              </div>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+              Passionate about building scalable solutions that create a real-world impact. Team Codex believes in the power of technology to save lives through seamless connectivity and AI.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="space-y-6">
+        <h2 class="text-3xl font-black text-slate-900 dark:text-white" data-i18n="features_title">Project Features</h2>
+        <div class="grid gap-4">
+          <div class="feature-card-mini glass p-4 rounded-2xl border border-white/10 flex gap-4 hover:translate-x-2 transition-transform duration-300">
+            <div class="text-2xl">🗺️</div>
+            <div>
+              <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm" data-i18n="feat_1_title">Real-time Donor Mapping</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="feat_1_desc">Interactive maps for instant identification.</p>
+            </div>
+          </div>
+          <div class="feature-card-mini glass p-4 rounded-2xl border border-white/10 flex gap-4 hover:translate-x-2 transition-transform duration-300">
+            <div class="text-2xl">🧠</div>
+            <div>
+              <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm" data-i18n="feat_2_title">AI-Powered Matching</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="feat_2_desc">Smart algorithms for perfect compatibility.</p>
+            </div>
+          </div>
+          <div class="feature-card-mini glass p-4 rounded-2xl border border-white/10 flex gap-4 hover:translate-x-2 transition-transform duration-300">
+            <div class="text-2xl">🚨</div>
+            <div>
+              <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm" data-i18n="feat_3_title">Emergency SOS System</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="feat_3_desc">Instant broadcast of critical needs.</p>
+            </div>
+          </div>
+          <div class="feature-card-mini glass p-4 rounded-2xl border border-white/10 flex gap-4 hover:translate-x-2 transition-transform duration-300">
+            <div class="text-2xl">📊</div>
+            <div>
+              <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm" data-i18n="feat_4_title">Predictive Analytics</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="feat_5_desc">Forecasting shortages before they happen.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="grid md:grid-cols-3 gap-6 mb-32">
+       <div class="glass p-8 rounded-3xl border border-white/10 hover:border-blood-500/30 transition-colors">
+          <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-2xl mb-6">🌐</div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3" data-i18n="feat_6_title">Multilingual</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="feat_6_desc">Accessible in English, Hindi, and Kannada for broad reach.</p>
+       </div>
+       <div class="glass p-8 rounded-3xl border border-white/10 hover:border-blood-500/30 transition-colors">
+          <div class="w-12 h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-2xl mb-6">🌓</div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3" data-i18n="feat_7_title">Theme Support</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="feat_7_desc">Smooth switching between Light and Dark modes.</p>
+       </div>
+       <div class="glass p-8 rounded-3xl border border-white/10 hover:border-blood-500/30 transition-colors">
+          <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-2xl mb-6">📱</div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Responsive Design</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Fully optimized for mobile, tablet, and desktop viewing.</p>
+       </div>
+    </div>
+
+    
+    <div class="bg-gradient-to-br from-slate-900 to-black rounded-[2.5rem] p-12 text-center text-white relative overflow-hidden">
+      <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+      <div class="relative z-10">
+        <h2 class="text-3xl font-black mb-6">Our Mission</h2>
+        <p class="text-slate-300 max-w-2xl mx-auto text-lg leading-relaxed">
+          "To ensure that no life is lost due to the unavailability of blood. By digitizing the donation process, we empower communities to save lives through data, speed, and empathy."
+        </p>
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+          <a href="donor.html" class="bg-blood-500 hover:bg-blood-600 px-8 py-4 rounded-full font-bold transition-all hover:scale-105 shadow-lg shadow-blood-500/20" data-i18n="cta_btn">Join the Network</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  
+  <footer class="bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 pt-20 pb-10">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <div class="flex items-center justify-center gap-3 mb-8">
+        <svg class="w-6 h-6 text-blood-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/></svg>
+        <span class="font-black text-xl text-slate-900 dark:text-white">Jeevan<span class="text-blood-500">Drop</span></span>
+      </div>
+      <p class="text-slate-500 dark:text-slate-400 text-sm mb-8" data-i18n="footer_rights">© 2026 JeevanDrop Digital Blood Donation Network. All rights reserved.</p>
+      <div class="text-xs font-bold text-slate-400 dark:text-slate-600 tracking-widest uppercase">
+        Developed with ❤️ by <span class="text-blood-500">Team Codex</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

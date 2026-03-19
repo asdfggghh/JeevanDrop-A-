@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emergency SOS — JeevanDrop Critical Blood Request</title>
+  <meta name="description" content="Emergency blood request portal for critical situations. Send an instant SOS to all compatible donors."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 min-h-screen transition-colors duration-300">
+
+  <nav class="glass border-b border-slate-200/80 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <a href="index.html" class="flex items-center gap-3">
+      <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+      </svg>
+      <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+    </a>
+    <div class="hidden md:flex items-center gap-5 text-sm text-slate-500">
+      <a href="index.html" class="nav-link hover:text-slate-900 transition-colors" data-i18n="nav_home">Home</a>
+      <a href="donor.html" class="nav-link hover:text-slate-900 transition-colors" data-i18n="nav_donor">Donor Portal</a>
+      <a href="hospital.html" class="nav-link hover:text-slate-900 transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+      <a href="bloodbank.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_bloodbank">Blood Banks</a>
+      <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+      <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+      <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      <a href="dashboard.html" class="nav-link hover:text-slate-900 transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+        <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+      <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+      <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+      <div class="flex items-center gap-2 text-xs font-bold text-blood-500">
+        <span class="alert-blink w-2 h-2 bg-blood-500 rounded-full"></span> EMERGENCY
+      </div>
+    </div>
+  </nav>
+
+  <div class="bg-blood-50 border-b border-blood-100 px-6 py-3 text-center">
+    <p class="text-sm font-semibold text-blood-600">🚨 This page is for <strong>critical, time-sensitive</strong> blood requests only. All registered donors will be alerted instantly.</p>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-6 py-10">
+
+    <div id="form-view">
+      <div class="text-center mb-10">
+        <h1 class="text-5xl md:text-6xl font-black text-blood-500 mb-3" data-i18n="nav_sos">SOS</h1>
+        <p class="text-xl font-semibold text-slate-800" data-i18n="emergency_title">Emergency Blood Request</p>
+        <p class="text-slate-400 text-sm mt-2" data-i18n="emergency_subtitle">Fill the form below and hit SOS — donors will be alerted within seconds.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8">
+
+        <div class="lg:col-span-1 flex flex-col items-center justify-start gap-8">
+          <div class="relative flex items-center justify-center">
+            <div class="sos-ring absolute w-52 h-52 border border-red-500/30"></div>
+            <div class="sos-ring absolute w-44 h-44 border border-red-500/40" style="animation-delay:0.3s"></div>
+            <button id="sos-trigger" onclick="triggerSOS()"
+              class="sos-btn relative z-10 w-36 h-36 rounded-full text-white flex flex-col items-center justify-center shadow-2xl">
+              <span class="text-4xl font-black tracking-widest">SOS</span>
+              <span class="text-xs font-semibold mt-1 opacity-70">TAP TO ALERT</span>
+            </button>
+          </div>
+
+          <div class="glass rounded-2xl p-5 w-full text-center">
+            <div class="text-xs text-white/40 mb-2 uppercase tracking-widest">Avg. Response Time</div>
+            <div class="text-3xl font-black text-green-400">4 <span class="text-lg font-semibold text-slate-500">min</span></div>
+            <div class="text-xs text-white/30 mt-1">Based on Bangalore network</div>
+          </div>
+
+          <div class="glass rounded-2xl p-5 w-full text-center">
+            <div class="text-xs text-slate-400 mb-2 uppercase tracking-widest">Available Donors Now</div>
+            <div id="live-donors" class="text-3xl font-black text-red-400">—</div>
+            <div class="text-xs text-white/30 mt-1">Across Bangalore</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+          <div class="glass rounded-2xl p-8">
+            <h2 class="text-lg font-bold mb-6">Emergency Request Details</h2>
+            <div class="space-y-5">
+
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="label_hospital">Hospital Name *</label>
+                  <input id="e-hospital" type="text" placeholder="e.g. Manipal Hospital" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="nav_phone">Contact Number *</label>
+                  <input id="e-phone" type="tel" placeholder="Emergency contact" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3" data-i18n="label_blood_group">Blood Group Required *</label>
+                <div class="grid grid-cols-4 sm:grid-cols-8 gap-2" id="blood-selector">
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'A+')">A+</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'A-')">A-</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'B+')">B+</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'B-')">B-</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'AB+')">AB+</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'AB-')">AB-</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm selected" onclick="selectBlood(this,'O+')">O+</button>
+                  <button class="blood-group-btn rounded-xl py-3 font-bold text-sm" onclick="selectBlood(this,'O-')">O-</button>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="label_units">Units Needed *</label>
+                  <input id="e-units" type="number" value="2" min="1" max="20" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Patient Condition</label>
+                  <select id="e-condition" class="input-field w-full rounded-xl px-4 py-3 text-sm">
+                    <option>Post-Surgery</option>
+                    <option>Trauma / Accident</option>
+                    <option>Cancer Treatment</option>
+                    <option>Childbirth Complication</option>
+                    <option>Anemia / Medical</option>
+                    <option>Other Emergency</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Additional Notes</label>
+                <textarea id="e-notes" rows="2" placeholder="Any special blood requirements, patient details, or location notes..." class="input-field w-full rounded-xl px-4 py-3 text-sm resize-none"></textarea>
+              </div>
+
+              <div class="flex items-center gap-3 p-4 rounded-xl" style="background:rgba(198,57,46,0.08);border:1px solid rgba(198,57,46,0.2)">
+                <input type="checkbox" id="e-confirm" class="w-4 h-4 accent-red-500"/>
+                <label for="e-confirm" class="text-sm text-slate-500 cursor-pointer">I confirm this is a <strong class="text-slate-900 font-bold">genuine medical emergency</strong> and the information provided is accurate.</label>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="flex gap-4">
+            <button onclick="toggleVoiceSOS()" id="voice-btn"
+              class="sos-ring w-20 h-20 rounded-2xl flex items-center justify-center shrink-0 transition-all shadow-md bg-white border border-slate-200">
+              <svg id="mic-icon" class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+            </button>
+            <button onclick="triggerSOS()"
+              class="sos-btn sos-ring flex-1 py-5 rounded-2xl text-xl font-black tracking-widest flex items-center justify-center gap-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              SEND EMERGENCY SOS
+            </button>
+          </div>
+          <div id="voice-toast" class="hidden text-center text-sm font-semibold p-3 mt-4 rounded-xl border border-blue-500/30 bg-blue-500/10 text-blue-300">
+            Listening... "I need 3 units of B positive blood"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="success-view" class="hidden">
+      <div class="text-center py-12 fade-up max-w-2xl mx-auto">
+        <div class="w-24 h-24 bg-green-500/10 border-2 border-green-500/40 rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg class="w-12 h-12 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h2 class="text-3xl font-black text-green-400 mb-2">SOS Sent Successfully!</h2>
+        <p class="text-white/60 mb-8">All compatible donors in your area have been alerted. Expect responses within minutes.</p>
+
+        <div class="glass rounded-2xl p-8 text-left mb-8">
+          <h3 class="font-bold mb-6 text-center">Request Status</h3>
+          <div class="space-y-0">
+            <div class="flex gap-4 items-start slide-in" style="animation-delay:0s">
+              <div class="flex flex-col items-center">
+                <div class="timeline-dot timeline-done"></div>
+                <div class="timeline-line bg-green-500/30"></div>
+              </div>
+              <div class="pb-6">
+                <p class="font-semibold text-sm text-green-600">✅ Request Submitted</p>
+                <p class="text-xs text-slate-400 mt-0.5">SOS logged in the system — <span id="req-time"></span></p>
+              </div>
+            </div>
+            <div class="flex gap-4 items-start slide-in" style="animation-delay:0.3s">
+              <div class="flex flex-col items-center">
+                <div class="timeline-dot timeline-active alert-blink"></div>
+                <div class="timeline-line bg-blood-100"></div>
+              </div>
+              <div class="pb-6">
+                <p class="font-semibold text-sm text-blood-600">📳 Alerting Donors</p>
+                <p class="text-xs text-slate-400 mt-0.5"><span id="alerted-count">—</span> compatible donors notified nearby</p>
+              </div>
+            </div>
+            <div class="flex gap-4 items-start slide-in" style="animation-delay:0.6s">
+              <div class="flex flex-col items-center">
+                <div class="timeline-dot timeline-pending"></div>
+                <div class="timeline-line bg-slate-100"></div>
+              </div>
+              <div class="pb-6">
+                <p class="font-semibold text-sm text-slate-400">⏳ Awaiting Donor Response</p>
+                <p class="text-xs text-slate-400 mt-0.5">Donors will contact the hospital directly</p>
+              </div>
+            </div>
+            <div class="flex gap-4 items-start slide-in" style="animation-delay:0.9s">
+              <div class="flex flex-col items-center">
+                <div class="timeline-dot timeline-pending"></div>
+              </div>
+              <div>
+                <p class="font-semibold text-sm text-slate-400">🩸 Blood Donation</p>
+                <p class="text-xs text-slate-400 mt-0.5">Estimated arrival within 15-30 minutes</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="matched-donors" class="glass rounded-2xl p-6 mb-6 text-left">
+          <h3 class="font-bold mb-4">Top Alerted Donors</h3>
+          <div id="matched-list" class="space-y-3">
+            <script>
+              const emerSkeleton = `<div class="rounded-xl p-3 border border-slate-100 bg-slate-50/50 flex flex-col gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="skeleton w-8 h-8 rounded-full"></div>
+                  <div class="flex-1 space-y-2">
+                    <div class="skeleton w-24 h-3"></div>
+                    <div class="skeleton w-16 h-2"></div>
+                  </div>
+                </div>
+              </div>`;
+              document.write(emerSkeleton.repeat(2));
+            </script>
+          </div>
+        </div>
+
+        <div class="flex gap-4 justify-center">
+          <a href="hospital.html" class="px-6 py-3 rounded-xl text-sm font-semibold transition-all glass hover:border-red-500/40">View Full Results</a>
+          <button onclick="resetForm()" class="px-6 py-3 rounded-xl text-sm font-semibold transition-all" style="background:linear-gradient(135deg,#e63946,#c0392b)">Send Another SOS</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000';
+    let selectedBlood = 'O+';
+    const bloodColors = { 'A+':'#e63946','A-':'#c0392b','B+':'#e67e22','B-':'#d35400','AB+':'#8e44ad','AB-':'#6c3483','O+':'#27ae60','O-':'#1e8449' };
+
+    function selectBlood(btn, group) {
+      document.querySelectorAll('.blood-group-btn').forEach(b => b.classList.remove('selected'));
+      if(btn) btn.classList.add('selected'); 
+      else {
+        document.querySelectorAll('.blood-group-btn').forEach(b => {
+          if(b.textContent.trim() === group) b.classList.add('selected');
+        });
+      }
+      selectedBlood = group;
+    }
+
+    let recognizing = false;
+    let recognition;
+    
+    if ('webkitSpeechRecognition' in window) {
+      recognition = new webkitSpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = function() {
+        recognizing = true;
+        const btn = document.getElementById('voice-btn');
+        btn.style.background = 'rgba(59,130,246,0.2)';
+        btn.style.borderColor = '#3b82f6';
+        document.getElementById('mic-icon').classList.add('alert-blink', 'text-blue-400');
+        document.getElementById('voice-toast').classList.remove('hidden');
+      };
+
+      recognition.onend = function() {
+        recognizing = false;
+        const btn = document.getElementById('voice-btn');
+        btn.style.background = 'rgba(255,255,255,0.05)';
+        btn.style.borderColor = 'rgba(255,255,255,0.1)';
+        document.getElementById('mic-icon').classList.remove('alert-blink', 'text-blue-400');
+        setTimeout(() => document.getElementById('voice-toast').classList.add('hidden'), 3000);
+      };
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript.toLowerCase();
+        document.getElementById('voice-toast').innerHTML = `Heard: <i class="text-white">"${transcript}"</i>`;
+        
+        const bgMap = {
+          'a positive': 'A+', 'a plus': 'A+', 'a +': 'A+',
+          'a negative': 'A-', 'a minus': 'A-', 'a -': 'A-',
+          'b positive': 'B+', 'b plus': 'B+', 'b +': 'B+',
+          'b negative': 'B-', 'b minus': 'B-', 'b -': 'B-',
+          'ab positive': 'AB+', 'ab plus': 'AB+', 'ab +': 'AB+',
+          'ab negative': 'AB-', 'ab minus': 'AB-', 'ab -': 'AB-',
+          'o positive': 'O+', 'o plus': 'O+', 'o +': 'O+', 'zero positive': 'O+',
+          'o negative': 'O-', 'o minus': 'O-', 'o -': 'O-', 'zero negative': 'O-', 'oh negative': 'O-'
+        };
+        
+        let foundBg = null;
+        for (const [key, val] of Object.entries(bgMap)) {
+          if (transcript.includes(key) || transcript.includes(val.toLowerCase())) {
+            foundBg = val; break;
+          }
+        }
+        if (foundBg) selectBlood(null, foundBg);
+        
+        const hindiNums = {'ek':1,'do':2,'teen':3,'char':4,'paanch':5,'two':2,'three':3,'four':4};
+        const unitMatch = transcript.match(/(\d+)\s*units?/);
+        if (unitMatch && unitMatch[1]) {
+          document.getElementById('e-units').value = unitMatch[1];
+        } else {
+          for (const [hi, num] of Object.entries(hindiNums)) {
+            if (transcript.includes(hi + ' unit') || transcript.includes(hi + ' bottle')) {
+               document.getElementById('e-units').value = num;
+            }
+          }
+        }
+
+        const hospMatch = transcript.match(/(?:at|for|in|to|mein)\s+([a-z\s]+?)\s*(?:hospital|clinic|care)/i);
+        if (hospMatch && hospMatch[1]) {
+           document.getElementById('e-hospital').value = hospMatch[1].trim()
+             .split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') + " Hospital";
+           document.getElementById('e-hospital').classList.add('animate-pulse');
+           setTimeout(() => document.getElementById('e-hospital').classList.remove('animate-pulse'), 1000);
+        }
+        
+        if (transcript.includes('emergency') || transcript.includes('urgent') || transcript.includes('critical') || transcript.includes('jaldi')) {
+          document.getElementById('e-confirm').checked = true;
+          document.getElementById('e-urgency') && (document.getElementById('e-urgency').value = 'Critical');
+        }
+      };
+    }
+
+    function toggleVoiceSOS() {
+      if (!recognition) {
+        alert("Speech recognition isn't supported in this browser. Try Chrome.");
+        return;
+      }
+      if (recognizing) recognition.stop();
+      else recognition.start();
+    }
+
+    async function loadDonorCount() {
+      try {
+        const r = await apiFetch(`${API}/api/stats`);
+        if (!r || !r.ok) throw new Error();
+        const d = await r.json();
+        document.getElementById('live-donors').textContent = d.donors;
+      } catch {
+        document.getElementById('live-donors').textContent = '15';
+      }
+    }
+
+    async function triggerSOS() {
+      const hospital = document.getElementById('e-hospital').value.trim() || 'Emergency Hospital';
+      const phone = document.getElementById('e-phone').value.trim() || 'N/A';
+      const units = document.getElementById('e-units').value || 2;
+      const confirmed = document.getElementById('e-confirm').checked;
+
+      if (!confirmed) {
+        showToast('Please confirm this is a genuine emergency before sending an SOS.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('sos-trigger');
+      const submitBtnContainer = document.querySelector('.sos-btn.flex-1');
+      
+      if (btn) btn.innerHTML = '<div class="spinner w-10 h-10 border-4"></div><span class="text-xs font-semibold mt-1 opacity-70">DISPATCHING</span>';
+      if (submitBtnContainer) setLoading(submitBtnContainer, true);
+
+      let donors = [];
+      try {
+        const res = await apiFetch(`${API}/api/request`, {
+          method:'POST',
+          body: JSON.stringify({ hospital_id:1, blood_group:selectedBlood, units:parseInt(units), urgency:'Critical' })
+        });
+        if (!res || !res.ok) throw new Error();
+        const data = await res.json();
+        donors = data.top_donors || [];
+        if (!Array.isArray(donors)) donors = [];
+      } catch {
+        donors = [
+          {name:'Vikram Singh',blood_group:'O-',phone:'8861234567',address:'Whitefield',distance_km:5.2},
+          {name:'Sneha Gupta',blood_group:'O-',phone:'9988776655',address:'MG Road',distance_km:8.7},
+        ];
+      }
+      
+      showToast('Emergency request verified. Broadcasting to network...', 'info');
+
+      setTimeout(() => {
+        document.getElementById('form-view').classList.add('hidden');
+        document.getElementById('success-view').classList.remove('hidden');
+        document.getElementById('req-time').textContent = new Date().toLocaleTimeString();
+        document.getElementById('alerted-count').textContent = donors.length || '2';
+
+        document.getElementById('matched-list').innerHTML = donors.slice(0,3).map((d,i) => {
+          const col = bloodColors[d.blood_group] || '#e63946';
+          return `<div class="flex items-center gap-4 p-3 rounded-xl slide-in bg-slate-50/50 border border-slate-100" style="animation-delay:${i*0.15}s">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center font-black text-sm" style="background:${col}15;color:${col};border:2px solid ${col}30">#${i+1}</div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm text-slate-800">${d.name}</p>
+              <p class="text-xs text-slate-500">${d.address} · <span style="color:${col}">${d.blood_group}</span></p>
+            </div>
+            <span class="text-xs font-semibold text-green-600">${d.distance_km} km</span>
+          </div>`;
+        }).join('');
+      }, 1500);
+    }
+
+    function resetForm() {
+      document.getElementById('form-view').classList.remove('hidden');
+      document.getElementById('success-view').classList.add('hidden');
+      document.getElementById('sos-trigger').innerHTML = '<span class="text-4xl font-black tracking-widest">SOS</span><span class="text-xs font-semibold mt-1 opacity-70">TAP TO ALERT</span>';
+      document.getElementById('e-hospital').value = '';
+      document.getElementById('e-phone').value = '';
+      document.getElementById('e-confirm').checked = false;
+    }
+
+    loadDonorCount();
+  </script>
+</body>
+</html>

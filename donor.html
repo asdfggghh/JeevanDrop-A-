@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donor Portal — JeevanDrop</title>
+  <meta name="description" content="Donor portal — register, track your impact, and receive emergency alerts."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 dark:text-white min-h-screen overflow-x-hidden transition-colors duration-300">
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+        <a href="dashboard.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+        <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+        <a href="emergency.html" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white" data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-12">
+                <div class="w-14 h-14 rounded-full border-2 border-yellow-400 p-1 flex items-center justify-center bg-yellow-400/10 shadow-lg shadow-yellow-500/20">
+                  <span class="text-2xl" id="hero-badge" title="Gold Tier">🏆</span>
+                </div>
+                <div>
+                  <p class="text-[10px] text-yellow-600 font-bold uppercase tracking-widest mb-0.5">Gold Tier Donor</p>
+                  <h2 class="text-xl font-black text-slate-800 dark:text-white" id="donor-profile-name" data-i18n="welcome_hero">Welcome, Hero</h2>
+                </div>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3 mb-5">
+              <div class="bg-white/60 rounded-xl p-3 border border-white/50 text-center shadow-sm">
+                <div class="text-3xl font-black text-blood-500 mb-1" id="impact-lives">9</div>
+                <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider" data-i18n="lives_saved">Lives Saved</div>
+              </div>
+              <div class="bg-white/60 rounded-xl p-3 border border-white/50 text-center shadow-sm">
+                <div class="text-3xl font-black text-blood-500 mb-1" id="impact-donations">3</div>
+                <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider" data-i18n="donations">Donations</div>
+              </div>
+            </div>
+
+            <div class="w-full bg-slate-200/50 rounded-full h-2 mb-2 overflow-hidden">
+              <div class="bg-gradient-to-r from-yellow-400 to-yellow-500 h-2 rounded-full" style="width: 75%"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 text-center font-medium"><span data-i18n="one_donation_away">1 donation away from</span> <span class="text-indigo-500 font-bold">Platinum Tier</span></p>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-8">
+          <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            <span data-i18n="register_title">Register as Donor</span>
+          </h2>
+          <form id="donorForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Full Name *</label>
+              <input id="f-name" type="text" placeholder="e.g. Arjun Sharma" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Blood Group *</label>
+              <select id="f-blood" class="input-field w-full rounded-xl px-4 py-3 text-sm">
+                <option value="">Select blood group</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Phone Number *</label>
+              <input id="f-phone" type="tel" placeholder="10-digit mobile number" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
+              <input id="f-email" type="email" placeholder="your@email.com" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Area / Locality</label>
+              <input id="f-address" type="text" placeholder="e.g. Koramangala, Bangalore" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-semibold text-sm">
+              Register as Donor
+            </button>
+            <div id="form-msg" class="hidden text-center text-sm py-3 rounded-xl"></div>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-6 radar-bg">
+          <h2 class="text-lg font-bold mb-4 flex items-center gap-2 relative z-10">
+            <span class="w-3 h-3 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span>
+            Active Emergency Alerts
+          </h2>
+          <div id="alerts-list" class="space-y-3 relative z-10">
+            <div class="text-slate-400 text-sm text-center py-4">Loading alerts...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 space-y-6">
+        <div class="glass rounded-2xl p-6">
+          <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Donor Map — Bangalore
+          </h2>
+          <div id="map"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold">Registered Donors</h2>
+            <select id="filter-blood" class="input-field rounded-lg px-3 py-2 text-xs">
+              <option value="">All Blood Groups</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div id="donor-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+            <script>
+              const donorGridSkeleton = `<div class="rounded-xl p-3 border border-slate-100 bg-slate-50/50 flex items-center gap-3">
+                <div class="skeleton w-10 h-10 rounded-full"></div>
+                <div class="flex-1 space-y-2">
+                  <div class="skeleton w-24 h-3"></div>
+                  <div class="skeleton w-16 h-2"></div>
+                </div>
+              </div>`;
+              document.write(donorGridSkeleton.repeat(6));
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000';
+    const bloodColors = { 'A+':'#e63946','A-':'#c0392b','B+':'#e67e22','B-':'#d35400','AB+':'#8e44ad','AB-':'#6c3483','O+':'#27ae60','O-':'#1e8449' };
+
+    const map = L.map('map').setView([12.9716, 77.5946], 12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 19
+    }).addTo(map);
+
+    function makeIcon(color) {
+      return L.divIcon({ 
+        className: '', 
+        iconAnchor: [16, 32], 
+        popupAnchor: [0, -32],
+        html: `
+        <div class="marker-container">
+          <div class="marker-pulse" style="background: ${color}44"></div>
+          <svg class="drop-marker" viewBox="0 0 100 100" style="fill: ${color}">
+            <path d="M50 10 C50 10 20 50 20 70 a30 30 0 0 0 60 0 C80 50 50 10 50 10z"/>
+          </svg>
+        </div>` 
+      });
+    }
+
+    function addMapMarkers(donors) {
+      donors.forEach(d => {
+        const col = bloodColors[d.blood_group] || '#e63946';
+        L.marker([d.lat, d.lng], { icon: makeIcon(col) })
+          .addTo(map)
+          .bindPopup(`<b>${d.name}</b><br/>🩸 ${d.blood_group}<br/>📍 ${d.address}`);
+      });
+    }
+
+    let allDonors = [];
+
+    async function loadDonors(bloodGroup = '') {
+      try {
+        const url = bloodGroup ? `${API}/api/donors?blood_group=${bloodGroup}` : `${API}/api/donors`;
+        const res = await apiFetch(url);
+        if (!res || !res.ok) throw new Error(); 
+        allDonors = await res.json();
+        if (!Array.isArray(allDonors)) allDonors = [];
+      } catch { allDonors = getMockDonors(); }
+      renderDonorCards(allDonors);
+      addMapMarkers(allDonors);
+    }
+
+    function renderDonorCards(donors) {
+      const grid = document.getElementById('donor-grid');
+      if (!donors.length) { grid.innerHTML = '<p class="text-white/40 text-sm text-center py-4 col-span-2">No donors found.</p>'; return; }
+      grid.innerHTML = donors.map(d => `
+        <div class="rounded-xl p-4 bg-slate-50/50 border border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-semibold text-sm text-slate-800">${d.name}</span>
+            <span class="text-xs font-bold px-2 py-1 rounded-full" style="background:${bloodColors[d.blood_group]}15;color:${bloodColors[d.blood_group]};border:1px solid ${bloodColors[d.blood_group]}30">${d.blood_group}</span>
+          </div>
+          <p class="text-xs text-slate-500">${d.address}</p>
+          <p class="text-xs text-slate-400 mt-1">📞 ${d.phone}</p>
+        </div>`).join('');
+    }
+
+    document.getElementById('filter-blood').addEventListener('change', e => loadDonors(e.target.value));
+
+    async function loadAlerts() {
+      let requests = [];
+      try {
+        const res = await apiFetch(`${API}/api/requests`);
+        if (!res || !res.ok) throw new Error();
+        requests = await res.json();
+        if (!Array.isArray(requests)) requests = [];
+      } catch { requests = getMockRequests(); }
+
+      const pending = requests.filter(r => r.status !== 'Fulfilled' && r.status !== 'Declined');
+      const list = document.getElementById('alerts-list');
+      if (!pending.length) { list.innerHTML = '<p class="text-white/40 text-sm text-center">No active alerts 🎉</p>'; return; }
+      
+      list.innerHTML = pending.map(r => {
+        const isCritical = r.urgency === 'Critical';
+        return `
+        <div class="alert-card ${isCritical ? 'critical critical-pulse' : r.urgency === 'Urgent' ? 'urgent' : ''} rounded-xl p-4 space-y-3 relative" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm ${isCritical ? 'alert-blink' : ''}" style="color:${bloodColors[r.blood_group]||'#e63946'}">${r.blood_group} Needed</span>
+            <div class="flex items-center gap-2">
+              <button onclick="playVoiceAlert('${r.blood_group}', '${r.hospital_name}', '${r.urgency}')" class="text-slate-400 hover:text-blood-500 transition-colors" title="Play Voice Alert">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${isCritical ? 'bg-red-500 text-white' : 'bg-orange-500/20 text-orange-400'}">${r.urgency}</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-800">${r.hospital_name || 'Hospital'}</p>
+              <button onclick="copyToClipboard('${r.phone || '080-12345678'}', 'Hospital Phone')" class="copy-btn">Copy Contact</button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Request for ${r.units} unit(s). Immediate response requested for the medical network.</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="respondToAlert(${r.id}, 'Fulfilled')" class="flex-1 py-2 rounded-lg bg-green-500/10 hover:bg-green-500/20 text-green-600 text-[11px] font-bold transition-all border border-green-500/20" data-i18n="accept">Accept</button>
+            <button onclick="respondToAlert(${r.id}, 'Declined')" class="flex-1 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-500 text-[11px] font-bold transition-all border border-slate-200" data-i18n="decline">Decline</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function respondToAlert(reqId, status) {
+      const btn = event.target;
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      setTimeout(() => {
+        showToast(`Request ${status === 'Fulfilled' ? 'Accepted' : 'Declined'} successfully`, 'success');
+        
+        const card = btn.closest('.alert-card');
+        if (card) {
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.95)';
+          setTimeout(() => card.remove(), 300);
+        }
+      }, 500);
+    }
+
+    document.getElementById('donorForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = document.getElementById('f-name').value.trim();
+      const blood_group = document.getElementById('f-blood').value;
+      const phone = document.getElementById('f-phone').value.trim();
+      const email = document.getElementById('f-email').value.trim();
+      const address = document.getElementById('f-address').value.trim();
+      const msg = document.getElementById('form-msg');
+
+      if (!name || !blood_group || !phone) {
+        msg.className = 'text-center text-sm py-3 rounded-xl bg-red-500/15 text-red-400';
+        msg.textContent = 'Please fill in Name, Blood Group, and Phone.';
+        msg.classList.remove('hidden'); return;
+      }
+
+      try {
+        const res = await fetch(`${API}/api/register`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            name, 
+            blood_group, 
+            phone, 
+            email: email || `${name.toLowerCase().replace(' ','')}@temp.com`, 
+            password: 'password123',
+            role: 'donor',
+            address: address || 'Bangalore', 
+            lat: 12.9716 + (Math.random()-0.5)*0.1, 
+            lng: 77.5946 + (Math.random()-0.5)*0.1 
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          msg.className = 'text-center text-sm py-3 rounded-xl bg-green-500/15 text-green-400';
+          msg.textContent = '✅ ' + data.message;
+          e.target.reset();
+          setTimeout(loadDonors, 500);
+        } else {
+          msg.className = 'text-center text-sm py-3 rounded-xl bg-red-500/15 text-red-400';
+          msg.textContent = '❌ ' + (data.error || 'Registration failed');
+        }
+      } catch(err) {
+        msg.className = 'text-center text-sm py-3 rounded-xl bg-red-500/15 text-red-400';
+        msg.textContent = '❌ Connection error. Is the backend running?';
+      }
+      msg.classList.remove('hidden');
+    });
+
+    function getMockDonors() {
+      return [
+        {id:1,name:'Arjun Sharma',blood_group:'O+',phone:'9845012345',address:'Koramangala 5th Block',lat:12.9352,lng:77.6245},
+        {id:2,name:'Priya Nair',blood_group:'A+',phone:'9876543210',address:'Indiranagar 100 Feet Rd',lat:12.9784,lng:77.6408},
+        {id:3,name:'Mohammed Rafi',blood_group:'B+',phone:'9900112233',address:'Shivajinagar, MG Road',lat:12.9798,lng:77.6009},
+        {id:4,name:'Sunita Patel',blood_group:'AB+',phone:'9741234567',address:'HSR Layout Sector 6',lat:12.9116,lng:77.6389},
+        {id:5,name:'Vikram Singh',blood_group:'O-',phone:'8861234567',address:'Whitefield, EPIP Zone',lat:12.9698,lng:77.7500},
+        {id:6,name:'Ananya Rao',blood_group:'A-',phone:'9632587410',address:'Jayanagar 4th Block',lat:12.9276,lng:77.5830},
+      ];
+    }
+    function getMockRequests() {
+      return [
+        {id:1,blood_group:'A+',units:1,urgency:'Urgent',status:'Pending',hospital_name:'Fortis Hospital'},
+        {id:2,blood_group:'AB-',units:1,urgency:'Critical',status:'Pending',hospital_name:'Narayana Health'},
+      ];
+    }
+
+    function playVoiceAlert(blood, hospital, urgency) {
+      if ('speechSynthesis' in window) {
+        const text = `${urgency} alert! ${blood} blood urgently needed at ${hospital}. Please accept the request if you are available.`;
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 0.9;
+        window.speechSynthesis.speak(msg);
+      } else {
+        alert('Text-to-speech not supported in this browser.');
+      }
+    }
+
+    loadDonors();
+    loadAlerts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JeevanDrop — Digital Blood Donation Network</title>
+  <meta name="description"
+    content="JeevanDrop connects blood donors with hospitals instantly, saving lives through technology." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+
+<body class="text-slate-900 dark:text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-300">
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z" />
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span
+            class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="bloodbank.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_bloodbank">Blood Banks</a>
+        <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+        <a href="dashboard.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()"
+          class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400"
+          title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+        <button onclick="toggleLanguage()"
+          class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
+          title="Switch Language">EN/HI</button>
+        <a href="auth.html"
+          class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white"
+          data-i18n="nav_login">Login</a>
+        <a href="emergency.html"
+          class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white"
+          data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+  <header class="relative pt-32 pb-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <div class="max-w-3xl">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blood-500/10 border border-blood-500/20 mb-6 animate-fade-in">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blood-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-blood-500"></span>
+          </span>
+          <span class="text-xs font-bold text-blood-600 dark:text-blood-400 uppercase tracking-wider"
+            data-i18n="hero_badge">Live SOS Network: Active</span>
+        </div>
+        <h1
+          class="text-6xl md:text-7xl font-black text-slate-900 dark:text-white leading-[1.1] mb-6 tracking-tight animate-slide-up"
+          data-i18n="hero_title">
+          Every Second <br /><span class="text-red-600">Counts.</span>
+        </h1>
+        <a href="chatbot.html"
+          class="btn-outline px-8 py-4 rounded-xl text-base font-semibold flex items-center justify-center gap-2 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white"
+          data-i18n="btn_ai">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          Ask AI
+        </a>
+      </div>
+      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div
+          class="stat-card glass rounded-2xl p-5 text-center transition-all duration-300 cursor-default dark:bg-slate-800 dark:border-slate-700">
+          <div id="stat-donors" class="text-3xl font-black text-blood-500 count-up">—</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium uppercase tracking-wider"
+            data-i18n="stat_donors">Donors</div>
+        </div>
+        <div
+          class="stat-card glass rounded-2xl p-5 text-center transition-all duration-300 cursor-default dark:bg-slate-800 dark:border-slate-700">
+          <div id="stat-hospitals" class="text-3xl font-black text-blood-500 count-up">—</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium uppercase tracking-wider"
+            data-i18n="stat_hospitals">Hospitals</div>
+        </div>
+        <div
+          class="stat-card glass rounded-2xl p-5 text-center transition-all duration-300 cursor-default dark:bg-slate-800 dark:border-slate-700">
+          <div id="stat-fulfilled" class="text-3xl font-black text-blood-500 count-up">—</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium uppercase tracking-wider"
+            data-i18n="stat_fulfilled">Requests Fulfilled</div>
+        </div>
+        <div
+          class="stat-card glass rounded-2xl p-5 text-center transition-all duration-300 cursor-default dark:bg-slate-800 dark:border-slate-700">
+          <div id="stat-lives" class="text-3xl font-black text-blood-500 count-up">—</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium uppercase tracking-wider"
+            data-i18n="stat_lives">Lives Saved</div>
+        </div>
+      </div>
+    </div>
+    </section>
+
+    <section class="py-24 px-6 bg-white dark:bg-slate-900 relative border-t border-slate-100 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+          <p class="text-red-600 font-semibold text-sm uppercase tracking-widest mb-3" data-i18n="why_jeevandrop">Why
+            JeevanDrop?</p>
+          <h2 class="text-4xl md:text-5xl font-black dark:text-white" data-i18n="feature_title">Next-Gen Blood Donation
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="feature-card glass rounded-2xl p-8 border border-white/5 text-center dark:bg-slate-800">
+            <div
+              class="w-14 h-14 bg-blood-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blood-400 text-2xl">
+              ⚡</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="feature_1_title">Real-Time Alerts</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="feature_1_desc">Instant SOS notifications
+              to nearby eligible donors.</p>
+          </div>
+          <div class="feature-card glass rounded-2xl p-8 border border-white/5 text-center dark:bg-slate-800">
+            <div
+              class="w-14 h-14 bg-blood-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blood-400 text-2xl">
+              🤖</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="feature_2_title">AI Matching</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="feature_2_desc">Smart algorithms find the
+              perfect donor in seconds.</p>
+          </div>
+          <div class="feature-card glass rounded-2xl p-8 border border-white/5 text-center dark:bg-slate-800">
+            <div
+              class="w-14 h-14 bg-blood-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blood-400 text-2xl">
+              📍</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="feature_3_title">Live Tracking</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="feature_3_desc">Hospitals can see donor ETA
+              during critical emergencies.</p>
+          </div>
+          <div class="feature-card glass rounded-2xl p-8 border border-white/5 text-center dark:bg-slate-800">
+            <div
+              class="w-14 h-14 bg-blood-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blood-400 text-2xl">
+              🔒</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="feature_4_title">Secure & Private</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="feature_4_desc">Your health data and
+              contact info are strictly protected.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 px-6 relative dark:bg-dark-900">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-16">
+          <p class="text-blood-500 font-semibold text-sm uppercase tracking-widest mb-3">Simple. Fast. Life-Saving.</p>
+          <h2 class="text-4xl font-black dark:text-white" data-i18n="how_it_works_title">How JeevanDrop Works</h2>
+          <p class="text-slate-500 dark:text-slate-400 mt-4 max-w-xl mx-auto" data-i18n="how_it_works_subtitle">Three
+            steps between an emergency and finding the right donor.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div
+            class="feature-card glass rounded-2xl p-8 text-center transition-all duration-300 border border-white/5 dark:bg-slate-800">
+            <div
+              class="w-16 h-16 bg-blood-500/10 border border-blood-500/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <svg class="w-8 h-8 text-blood-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div class="text-4xl font-black text-blood-500/30 mb-2">01</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="step_1_title">Hospital Requests</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed" data-i18n="step_1_desc">A hospital
+              submits a blood request specifying the blood group, units needed, and urgency level.</p>
+          </div>
+          <div
+            class="feature-card glass rounded-2xl p-8 text-center transition-all duration-300 border border-white/5 dark:bg-slate-800">
+            <div
+              class="w-16 h-16 bg-blood-500/10 border border-blood-500/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <svg class="w-8 h-8 text-blood-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div class="text-4xl font-black text-blood-500/30 mb-2">02</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="step_2_title">AI Matches Donors</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed" data-i18n="step_2_desc">Our algorithm
+              finds the nearest compatible donors using real-time GPS and blood group compatibility logic.</p>
+          </div>
+          <div
+            class="feature-card glass rounded-2xl p-8 text-center transition-all duration-300 border border-white/5 dark:bg-slate-800">
+            <div
+              class="w-16 h-16 bg-blood-500/10 border border-blood-500/30 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <svg class="w-8 h-8 text-blood-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <div class="text-4xl font-black text-blood-500/30 mb-2">03</div>
+            <h3 class="text-xl font-bold mb-3 dark:text-white" data-i18n="step_3_title">Donor Gets Alert</h3>
+            <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed" data-i18n="step_3_desc">The matched
+              donor receives an instant emergency notification with the hospital's location and contact info.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-6">
+      <div class="max-w-4xl mx-auto">
+        <div class="relative glass rounded-3xl p-12 text-center overflow-hidden border border-blood-500/20">
+          <div class="absolute inset-0 bg-gradient-to-br from-blood-900/40 to-transparent pointer-events-none"></div>
+          <div class="relative">
+            <h2 class="text-3xl md:text-4xl font-black mb-4 dark:text-white" data-i18n="cta_title">Ready to Save a Life?
+            </h2>
+            <p class="text-white/60 mb-8" data-i18n="cta_desc">Join thousands of donors across Bangalore who are part of
+              India's fastest-growing blood donation network.</p>
+            <a href="donor.html" class="btn-primary inline-block px-10 py-4 rounded-xl text-base font-semibold"
+              data-i18n="cta_btn">Register as a Donor Today</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 pt-16 pb-8 px-6">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <div class="col-span-1 md:col-span-2">
+          <a href="index.html" class="flex items-center gap-3 mb-6">
+            <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z" />
+            </svg>
+            <span class="font-black text-2xl tracking-tight text-slate-900 dark:text-white">Jeevan<span
+                class="text-red-600">Drop</span></span>
+          </a>
+          <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm mb-6" data-i18n="footer_desc">
+            Bridging the gap between blood donors and recipients through innovative technology and real-time
+            connectivity.</p>
+        </div>
+        <div>
+          <h4 class="text-slate-900 dark:text-white font-bold mb-6 uppercase text-sm tracking-wider"
+            data-i18n="footer_links">Quick Links</h4>
+          <ul class="space-y-4 text-sm text-slate-500 dark:text-slate-400">
+            <li><a href="donor.html" class="hover:text-blood-500 transition-colors" data-i18n="nav_donor">Donor
+                Portal</a></li>
+            <li><a href="hospital.html" class="hover:text-blood-500 transition-colors" data-i18n="nav_hospital">Hospital
+                Portal</a></li>
+            <li><a href="bloodbank.html" class="hover:text-blood-500 transition-colors" data-i18n="nav_bloodbank">Blood
+                Banks</a></li>
+            <li><a href="chatbot.html" class="hover:text-blood-500 transition-colors" data-i18n="nav_ai">AI
+                Assistant</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-slate-900 dark:text-white font-bold mb-6 uppercase text-sm tracking-wider"
+            data-i18n="footer_legal">Legal</h4>
+          <ul class="space-y-4 text-sm text-slate-500 dark:text-slate-400">
+            <li><a href="#" class="hover:text-slate-900 dark:hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-slate-900 dark:hover:text-white transition-colors">Terms of Service</a>
+            </li>
+            <li><a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a></li>
+            <li><a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="#" class="hover:text-slate-900 dark:hover:text-white transition-colors">Contact Support</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div
+        class="max-w-7xl mx-auto border-t border-slate-200 dark:border-slate-800 pt-8 text-center flex flex-col md:flex-row justify-between items-center text-xs text-slate-400">
+        <p data-i18n="footer_rights">&copy; 2026 JeevanDrop Digital Blood Donation Network. All rights reserved.</p>
+        <p class="mt-4 md:mt-0" data-i18n="footer_location">Built for Hackathon 2.0 · Bangalore, India</p>
+      </div>
+    </footer>
+
+    <script>
+      async function loadStats() {
+        try {
+          const res = await fetch('http://localhost:5000/api/stats');
+          const data = await res.json();
+          animateCount('stat-donors', data.donors);
+          animateCount('stat-hospitals', data.hospitals);
+          animateCount('stat-fulfilled', data.fulfilled);
+          animateCount('stat-lives', data.lives_saved);
+        } catch {
+          animateCount('stat-donors', 15);
+          animateCount('stat-hospitals', 8);
+          animateCount('stat-fulfilled', 3);
+          animateCount('stat-lives', 9);
+        }
+      }
+
+      function animateCount(id, target) {
+        const el = document.getElementById(id);
+        let current = 0;
+        const step = Math.ceil(target / 40);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = current.toLocaleString();
+          if (current >= target) clearInterval(timer);
+        }, 40);
+      }
+
+      loadStats();
+    </script>
+</body>
+
+</html>

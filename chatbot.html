@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JeevanDrop AI — Blood Donation Eligibility Assistant</title>
+  <meta name="description" content="Ask our AI assistant whether you are eligible to donate blood. Powered by Google Gemini."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 min-h-screen transition-colors duration-300 flex flex-col">
+
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="bloodbank.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_bloodbank">Blood Banks</a>
+        <a href="dashboard.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+        <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+        <a href="emergency.html" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white" data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="flex-1 flex flex-col max-w-4xl w-full mx-auto px-4 py-8">
+
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background:linear-gradient(135deg,#e63946,#8e44ad)">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      </div>
+      <h1 class="text-3xl font-black text-slate-900">JeevanDrop <span class="text-blood-500">AI</span> Assistant</h1>
+      <p class="text-slate-500 mt-2 text-sm max-w-md mx-auto">Ask me anything about blood donation eligibility. I support <strong class="text-slate-800">English, Hindi, and other Indian languages</strong>.</p>
+      <button onclick="clearChat()" class="mt-4 text-xs font-semibold text-slate-400 hover:text-blood-500 transition-colors flex items-center gap-1 mx-auto">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        Clear Chat History
+      </button>
+    </div>
+
+    <div class="glass rounded-3xl flex flex-col flex-1" style="min-height:500px;max-height:620px;">
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div class="flex gap-3 msg-anim">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex-shrink-0 flex items-center justify-center text-sm font-bold">AI</div>
+          <div class="bubble-ai px-4 py-3 max-w-md">
+            <p class="text-sm leading-relaxed">👋 Hello! I'm <strong>JeevanDrop AI</strong>, your blood donation eligibility assistant.</p>
+            <p class="text-sm leading-relaxed mt-2">I can answer questions like:</p>
+            <ul class="text-sm text-slate-600 mt-1 space-y-0.5 list-none">
+              <li>• "Can I donate if I had a fever yesterday?"</li>
+              <li>• "क्या मैं रक्तदान कर सकता हूँ?" (Hindi)</li>
+              <li>• "I got a tattoo 6 months ago, am I eligible?"</li>
+            </ul>
+            <p class="text-xs text-slate-400 mt-3">Powered by Google Gemini · Always consult a doctor for medical advice.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="quick-prompts" class="px-6 py-3 flex flex-wrap gap-2 border-t border-slate-100">
+        <span class="text-xs text-slate-400 w-full mb-1 font-medium">Quick questions:</span>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">Can I donate after fever?</button>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">Minimum age to donate?</button>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">I take Aspirin, can I donate?</button>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">क्या मैं रक्तदान कर सकता हूँ?</button>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">Can I donate after getting a tattoo?</button>
+        <button class="quick-pill text-xs px-3 py-1.5 rounded-full text-slate-600 hover:bg-slate-50 transition-colors" onclick="sendQuick(this)">How often can I donate blood?</button>
+      </div>
+
+      <div class="px-6 pb-6 pt-3 border-t border-slate-100">
+        <div class="flex gap-3">
+          <textarea id="user-input" class="chat-input flex-1 rounded-2xl px-4 py-3 text-sm focus:ring-2 focus:ring-blood-500/20" rows="2"
+            placeholder="Ask about blood donation eligibility… (English or Hindi)"></textarea>
+          <button id="send-btn" onclick="sendMessage()" class="btn-primary px-5 rounded-2xl flex-shrink-0 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mt-2 text-center">Not a substitute for professional medical advice.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5000';
+    const messages = document.getElementById('chat-messages');
+    const input    = document.getElementById('user-input');
+    let chatHistory = [];
+
+    function sendQuick(btn) {
+      input.value = btn.textContent;
+      sendMessage();
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      appendBubble('user', text);
+      const typingId = showTyping();
+
+      try {
+        const res = await apiFetch(`${API}/api/chatbot`, {
+          method: 'POST',
+          body: JSON.stringify({ 
+            message: text,
+            history: chatHistory 
+          })
+        });
+        if (!res) throw new Error('Failed to fetch');
+        
+        const data = await res.json();
+        removeTyping(typingId);
+        
+        if (data.history) {
+          chatHistory = data.history;
+        }
+        
+        appendBubble('ai', data.reply || 'Sorry, I couldn\'t process that.', data.powered_by);
+      } catch (err) {
+        console.error(err);
+        removeTyping(typingId);
+        appendBubble('ai', '⚠️ I\'m having trouble connecting to the server. Please check your connection and ensure the backend is running.', 'offline');
+      }
+
+      const quickPrompts = document.getElementById('quick-prompts');
+      if (quickPrompts) quickPrompts.style.display = 'none';
+    }
+
+    function appendBubble(role, text, poweredBy) {
+      const div = document.createElement('div');
+      div.className = `flex gap-3 msg-anim ${role === 'user' ? 'justify-end' : ''}`;
+      
+      // Basic markdown support for bolding and line breaks
+      const formattedText = text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+
+      if (role === 'user') {
+        div.innerHTML = `
+          <div class="bubble-user px-4 py-3 max-w-[80%] md:max-w-md shadow-sm">
+            <p class="text-sm leading-relaxed">${formattedText}</p>
+          </div>`;
+      } else {
+        const badge = poweredBy === 'gemini'
+          ? `<span class="text-xs text-purple-600 dark:text-purple-400 font-semibold ml-2">✦ Gemini</span>`
+          : poweredBy === 'mock' 
+            ? `<span class="text-xs text-slate-400 ml-2">· Demo mode</span>` 
+            : poweredBy === 'offline' 
+              ? `<span class="text-xs text-red-500 ml-2">· Offline</span>` : '';
+              
+        div.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex-shrink-0 flex items-center justify-center text-sm font-bold text-white shadow-lg">AI</div>
+          <div class="bubble-ai px-4 py-3 max-w-[80%] md:max-w-md shadow-sm">
+            <div class="flex items-center gap-1 mb-1">
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">JeevanDrop AI</span>
+              ${badge}
+            </div>
+            <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200" id="msg-${Date.now()}"></p>
+          </div>`;
+          
+          const textContainer = div.querySelector('p');
+          if (poweredBy === 'offline') {
+            textContainer.innerHTML = formattedText;
+          } else {
+            typeText(textContainer, formattedText);
+          }
+      }
+      messages.appendChild(div);
+      scrollToBottom();
+    }
+
+    function typeText(element, text) {
+      let i = 0;
+      element.innerHTML = "";
+      const interval = setInterval(() => {
+        if (i < text.length) {
+          if (text[i] === '<') {
+            const end = text.indexOf('>', i);
+            element.innerHTML += text.substring(i, end + 1);
+            i = end + 1;
+          } else {
+            element.innerHTML += text[i];
+            i++;
+          }
+          scrollToBottom();
+        } else {
+          clearInterval(interval);
+        }
+      }, 10);
+    }
+
+    function scrollToBottom() {
+      messages.scrollTo({
+        top: messages.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+
+    function clearChat() {
+      if(confirm("Are you sure you want to clear the chat history?")) {
+        messages.innerHTML = `
+          <div class="flex gap-3 msg-anim">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex-shrink-0 flex items-center justify-center text-sm font-bold text-white shadow-lg">AI</div>
+            <div class="bubble-ai px-4 py-3 max-w-md shadow-sm">
+              <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">👋 Welcome Back! How can I help you today?</p>
+            </div>
+          </div>
+        `;
+        chatHistory = [];
+        const quickPrompts = document.getElementById('quick-prompts');
+        if (quickPrompts) quickPrompts.style.display = 'flex';
+      }
+    }
+
+    function showTyping() {
+      const id = 'typing-' + Date.now();
+      const div = document.createElement('div');
+      div.id = id; 
+      div.className = 'flex gap-3 msg-anim';
+      div.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-purple-600 flex-shrink-0 flex items-center justify-center text-sm font-bold text-white">AI</div>
+        <div class="bubble-ai px-4 py-3 shadow-sm">
+          <div class="flex gap-1.5 items-center h-5">
+            <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+          </div>
+        </div>`;
+      messages.appendChild(div);
+      scrollToBottom();
+      return id;
+    }
+
+    function removeTyping(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+  </script>
+</body>
+</html>

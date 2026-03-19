@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — JeevanDrop Network</title>
+  <meta name="description" content="Admin dashboard showing real-time stats for the JeevanDrop blood donation network."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 dark:text-white min-h-screen bg-slate-50 dark:bg-[#060606] overflow-x-hidden transition-colors duration-300">
+
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="bloodbank.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_bloodbank">Blood Banks</a>
+        <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+        <a href="dashboard.html" class="nav-link text-red-600 font-bold" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+        <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+        <a href="emergency.html" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white" data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-12 relative z-10">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
+      <div>
+        <h1 class="text-4xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+          <span data-i18n="network_title">Network</span> <span class="text-red-600" data-i18n="command_center">Command Center</span>
+          <span class="bg-red-500/10 text-red-500 text-[10px] px-2 py-1 rounded-full uppercase tracking-widest font-bold flex items-center gap-1.5 border border-red-500/20">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> <span data-i18n="live_badge">LIVE</span>
+          </span>
+        </h1>
+        <p class="text-slate-500 mt-1 dark:text-slate-400">Real-time telemetry of the JeevanDrop global blood donation network.</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <p class="text-xs text-slate-400">Last updated: <span id="last-updated" class="text-slate-500 font-semibold">—</span></p>
+        <button onclick="loadAll()" class="btn-outline text-sm px-5 py-2 rounded-xl flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+      <div class="stat-card glass rounded-2xl p-6 border border-slate-200 relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex items-center justify-between mb-3 relative z-10">
+          <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <span class="text-xs text-green-600 font-bold px-2 py-0.5 rounded-full bg-green-50 border border-green-200">+3 today</span>
+        </div>
+        <div id="kpi-donors" class="text-4xl font-black text-slate-800 dark:text-white relative z-10">0</div>
+        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1 relative z-10" data-i18n="total_donors">Total Donors</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6 border border-slate-200 relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex items-center justify-between mb-3 relative z-10">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"/></svg>
+          </div>
+          <span class="text-xs text-blue-600 font-bold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200">Active Network</span>
+        </div>
+        <div id="kpi-hospitals" class="text-4xl font-black text-slate-800 dark:text-white relative z-10">0</div>
+        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1 relative z-10" data-i18n="hospitals_connected">Hospitals Connected</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6 border border-slate-200 relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex items-center justify-between mb-3 relative z-10">
+          <div class="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <span class="text-xs text-green-600 font-bold px-2 py-0.5 rounded-full bg-green-50 border border-green-200">↑ 85% Rate</span>
+        </div>
+        <div id="kpi-fulfilled" class="text-4xl font-black text-slate-800 dark:text-white relative z-10">0</div>
+        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1 relative z-10" data-i18n="requests_fulfilled">Requests Fulfilled</div>
+      </div>
+      <div class="stat-card glass rounded-2xl p-6 border border-slate-200 relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex items-center justify-between mb-3 relative z-10">
+          <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </div>
+          <span class="text-xs text-purple-600 font-bold px-2 py-0.5 rounded-full bg-purple-50 border border-purple-200">Verified</span>
+        </div>
+        <div id="kpi-lives" class="text-4xl font-black text-slate-800 relative z-10">0</div>
+        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1 relative z-10">Lives Saved Evaluated</div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-4 gap-6 mb-8">
+      
+      <div class="lg:col-span-3 glass rounded-2xl p-6 border border-slate-200 relative overflow-hidden">
+        <div class="absolute inset-0 radar-bg opacity-30 pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-4 relative z-10">
+          <h2 class="font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+            <svg class="w-5 h-5 text-blood-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Global Live Telemetry
+          </h2>
+          <span class="bg-indigo-50 text-indigo-500 border border-indigo-200 font-semibold text-[10px] px-3 py-1 rounded-full uppercase tracking-wider">Connected</span>
+        </div>
+        <div id="cmd-map" class="w-full h-[400px] rounded-xl border border-slate-200 z-10 relative saturate-150"></div>
+      </div>
+
+      
+      <div class="lg:col-span-1 glass rounded-2xl p-6 border border-slate-200 flex flex-col h-[480px]">
+        <h2 class="font-bold mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
+          <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Activity Feed
+        </h2>
+        <div id="activity-feed" class="flex-1 overflow-y-auto pr-2 space-y-3 scroll-hide">
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-4 gap-6 mb-8">
+      <div class="lg:col-span-1 glass rounded-2xl p-6 border border-slate-200">
+        <h2 class="font-bold mb-4 text-slate-900 dark:text-white text-sm" data-i18n="donations">Donations</h2>
+        <div id="availability-list" class="space-y-4">
+          
+        </div>
+      </div>
+      <div class="lg:col-span-3 glass rounded-2xl p-6 border border-slate-200">
+        <h2 class="font-bold mb-4 text-slate-900 dark:text-white text-sm">Recent Network Expansion</h2>
+        <div id="donor-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3">
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-6">
+      <div class="glass rounded-2xl p-6 border border-slate-200">
+        <h2 class="font-bold mb-4 text-slate-900">Donors by Blood Group</h2>
+        <div class="relative" style="height:250px">
+          <canvas id="bloodGroupChart"></canvas>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 border border-slate-200">
+        <h2 class="font-bold mb-4 text-slate-900">Request Status Overview</h2>
+        <div class="relative" style="height:250px">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl p-6 mb-6 border border-slate-200">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-bold text-slate-900">Recent Urgent Requests</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-[10px] text-slate-500 uppercase tracking-widest border-b border-slate-100">
+              <th class="text-left pb-3 font-semibold">Hospital</th>
+              <th class="text-left pb-3 font-semibold">Type</th>
+              <th class="text-left pb-3 font-semibold">Qty</th>
+              <th class="text-left pb-3 font-semibold">Status</th>
+              <th class="text-left pb-3 font-semibold">Ping Time</th>
+            </tr>
+          </thead>
+          <tbody id="requests-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000';
+    let bloodChart, statusChart;
+    const bloodColors = { 'A+':'#e63946','A-':'#c0392b','B+':'#e67e22','B-':'#d35400','AB+':'#8e44ad','AB-':'#6c3483','O+':'#27ae60','O-':'#1e8449' };
+
+    const mockDonors = [
+      {id:1,name:'Arjun Sharma',blood_group:'O+'},{id:2,name:'Priya Nair',blood_group:'A+'},
+      {id:3,name:'Mohammed Rafi',blood_group:'B+'},{id:4,name:'Sunita Patel',blood_group:'AB+'},
+      {id:5,name:'Vikram Singh',blood_group:'O-'},{id:6,name:'Ananya Rao',blood_group:'A-'},
+      {id:7,name:'Rahul Mehta',blood_group:'B-'},{id:8,name:'Kavitha Reddy',blood_group:'O+'},
+      {id:9,name:'Suresh Kumar',blood_group:'AB-'},{id:10,name:'Deepa Menon',blood_group:'A+'},
+    ];
+    const mockRequests = [
+      {id:1,hospital_name:'Manipal Hospital',blood_group:'O+',units:2,urgency:'Critical',donor_name:'Arjun Sharma',status:'Fulfilled',created_at:'2026-03-17 09:10'},
+      {id:2,hospital_name:'Fortis Hospital',blood_group:'A+',units:1,urgency:'Normal',donor_name:null,status:'Pending',created_at:'2026-03-17 09:45'},
+      {id:3,hospital_name:'Narayana Health',blood_group:'B+',units:3,urgency:'Urgent',donor_name:'Mohammed Rafi',status:'Fulfilled',created_at:'2026-03-17 10:00'},
+    ];
+    const mockHospitals = [
+      {id:1,name:'Manipal Hospital',address:'HAL Airport Road',phone:'080-25023456'},
+      {id:2,name:'Fortis Hospital',address:'Bannerghatta Road',phone:'080-66214444'},
+      {id:3,name:'Narayana Health',address:'Bommasandra',phone:'080-71222222'},
+    ];
+
+    async function loadAll() {
+      document.getElementById('last-updated').textContent = new Date().toLocaleTimeString();
+      await Promise.all([loadStats(), loadDonors(), loadRequests(), loadHospitals()]);
+    }
+
+    async function loadStats() {
+      try {
+        const r = await apiFetch(`${API}/api/stats`);
+        if (!r || !r.ok) throw new Error();
+        const d = await r.json();
+        setKPI('kpi-donors', d.donors);
+        setKPI('kpi-hospitals', d.hospitals);
+        setKPI('kpi-fulfilled', d.fulfilled);
+        setKPI('kpi-lives', d.lives_saved);
+      } catch {
+        setKPI('kpi-donors', 15); setKPI('kpi-hospitals', 8);
+        setKPI('kpi-fulfilled', 3); setKPI('kpi-lives', 9);
+      }
+    }
+
+    function setKPI(id, val) {
+      const el = document.getElementById(id);
+      if(!el) return;
+      let cur = 0; const step = Math.max(1, Math.ceil(val/20));
+      const t = setInterval(() => { cur = Math.min(cur + step, val); el.textContent = cur; if(cur >= val) clearInterval(t); }, 50);
+    }
+
+    async function loadDonors() {
+      let donors = [];
+      try { 
+        const r = await apiFetch(`${API}/api/donors`); 
+        if (!r || !r.ok) throw new Error();
+        donors = await r.json(); 
+        if (!Array.isArray(donors)) donors = [];
+      }
+      catch { donors = mockDonors; }
+      buildBloodGroupChart(donors);
+      buildAvailability(donors);
+      buildDonorList(donors);
+    }
+
+    function buildDonorList(donors) {
+      const recentDonors = Array.isArray(donors) ? [...donors].reverse().slice(0, 8) : [];
+      document.getElementById('donor-list').innerHTML = recentDonors.map(d => `
+        <div class="rounded-xl p-4 flex flex-col items-center justify-center text-center dark:bg-slate-800/50" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mb-2" style="background:${bloodColors[d.blood_group]||'#e63946'}22; color:${bloodColors[d.blood_group]||'#e63946'}; border: 1px solid ${bloodColors[d.blood_group]||'#e63946'}40">
+            ${d.blood_group}
+          </div>
+          <p class="font-semibold text-xs truncate w-full dark:text-slate-200" title="${d.name}">${d.name}</p>
+        </div>`).join('');
+    }
+
+    function buildBloodGroupChart(donors) {
+      const counts = {};
+      if (Array.isArray(donors)) {
+        donors.forEach(d => { counts[d.blood_group] = (counts[d.blood_group] || 0) + 1; });
+      }
+      const labels = Object.keys(counts);
+      const data   = Object.values(counts);
+      const colors = labels.map(l => bloodColors[l] || '#e63946');
+
+      const ctx = document.getElementById('bloodGroupChart');
+      if (!ctx) return;
+      if (bloodChart) bloodChart.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(30,41,59,0.5)';
+      const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+
+      bloodChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ data, backgroundColor: colors.map(c=>c+'CC'), borderColor: colors, borderWidth: 1, borderRadius: 4 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font:{size:11} }, grid: { display : false } },
+            y: { ticks: { color: textColor, font:{size:11}, stepSize: 1 }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function buildAvailability(donors) {
+      const counts = {};
+      if (Array.isArray(donors)) {
+        donors.forEach(d => { counts[d.blood_group] = (counts[d.blood_group] || 0) + 1; });
+      }
+      const total = (Array.isArray(donors) ? donors.length : 0) || 1;
+      const order = ['O+','O-','A+','A-','B+','B-','AB+','AB-'];
+      document.getElementById('availability-list').innerHTML = order.map(bg => {
+        const n = counts[bg] || 0;
+        const pct = Math.round((n/total)*100);
+        const col = bloodColors[bg] || '#e63946';
+        return `<div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-bold" style="color:${col}">${bg}</span>
+            <span class="text-slate-500">${n} donor${n!==1?'s':''}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${pct}%;background:${col}"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadRequests() {
+      let reqs = [];
+      try { 
+        const r = await apiFetch(`${API}/api/requests`); 
+        if (!r || !r.ok) throw new Error();
+        reqs = await r.json(); 
+        if (!Array.isArray(reqs)) reqs = [];
+      }
+      catch { reqs = mockRequests; }
+
+      const counts = { Fulfilled:0, Pending:0, Matched:0 };
+      reqs.forEach(r => { if(counts[r.status]!==undefined) counts[r.status]++; });
+
+      const ctx = document.getElementById('statusChart');
+      if (!ctx) return;
+      if (statusChart) statusChart.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(30,41,59,0.5)';
+
+      statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Fulfilled','Pending','Matched'],
+          datasets: [{ data: [counts.Fulfilled, counts.Pending, counts.Matched],
+            backgroundColor: ['#22c55e99','#f59e0b99','#3b82f699'],
+            borderColor: ['#22c55e','#f59e0b','#3b82f6'], borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '75%',
+          plugins: { legend: { position:'bottom', labels:{ color: textColor,boxWidth:10,font:{size:11} } } }
+        }
+      });
+
+      const tbody = document.getElementById('requests-tbody');
+      if(!tbody) return;
+      tbody.innerHTML = reqs.length ? reqs.slice(0,5).map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+          <td class="py-3 pr-4 text-sm font-medium text-slate-800 dark:text-slate-200">${r.hospital_name || '—'}</td>
+          <td class="py-3 pr-4"><span class="font-bold text-xs" style="color:${bloodColors[r.blood_group]||'#e63946'}">${r.blood_group}</span></td>
+          <td class="py-3 pr-4 text-sm text-slate-700 dark:text-slate-300">${r.units}</td>
+          <td class="py-3 pr-4"><span class="badge badge-${r.status?.toLowerCase().replace(' ','') || 'pending'}">${r.status || 'Pending'}</span></td>
+          <td class="py-3 text-xs text-slate-500 dark:text-slate-400 font-mono">${r.created_at ? r.created_at.slice(11,19) : '10:00:00'}</td>
+        </tr>`).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-500 dark:text-slate-400 text-sm">No recent requests found.</td></tr>';
+    }
+
+    // Initialize light map
+    let cmdMap = null;
+    function initMap() {
+      if(cmdMap) return;
+      cmdMap = L.map('cmd-map', {zoomControl: false}).setView([20.5937, 78.9629], 4); // India wide view
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; CARTO'
+      }).addTo(cmdMap);
+      
+      // Plot mock blips across India
+      const blips = [[12.9716, 77.5946], [28.6139, 77.2090], [19.0760, 72.8777], [13.0827, 80.2707], [22.5726, 88.3639]];
+      blips.forEach((loc, i) => {
+        setTimeout(() => {
+          L.circleMarker(loc, {radius: 6, color: '#e63946', fillColor: '#e63946', fillOpacity: 0.8, weight: 1})
+            .addTo(cmdMap)
+            .bindPopup("Active Node");
+        }, i * 800);
+      });
+    }
+
+    // Auto-scroll Feed logic
+    function pushActivityFeed() {
+      const feed = document.getElementById('activity-feed');
+      if(!feed) return;
+      const events = [
+        `<div class="p-3 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-xl animate-[slideInX_0.3s_ease-out]"><div class="text-[10px] text-red-500 font-bold mb-1">CRITICAL ALERT</div><p class="text-xs text-slate-700 dark:text-slate-300">Fortis requires 2 Units O- urgently.</p><div class="text-[9px] text-slate-500 dark:text-slate-400 text-right mt-1">${new Date().toLocaleTimeString()}</div></div>`,
+        `<div class="p-3 bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/20 rounded-xl animate-[slideInX_0.3s_ease-out]"><div class="text-[10px] text-green-600 font-bold mb-1">MATCH SECURED</div><p class="text-xs text-slate-700 dark:text-slate-300">Arjun S. accepted request from Apollo.</p><div class="text-[9px] text-slate-500 dark:text-slate-400 text-right mt-1">${new Date().toLocaleTimeString()}</div></div>`,
+        `<div class="p-3 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/20 rounded-xl animate-[slideInX_0.3s_ease-out]"><div class="text-[10px] text-blue-500 font-bold mb-1">SYSTEM SYNC</div><p class="text-xs text-slate-700 dark:text-slate-300">3 new donors registered in Bangalore zone.</p><div class="text-[9px] text-slate-500 dark:text-slate-400 text-right mt-1">${new Date().toLocaleTimeString()}</div></div>`
+      ];
+
+      // Insert mock events over time
+      let evtIdx = 0;
+      setInterval(() => {
+        feed.insertAdjacentHTML('afterbegin', events[evtIdx % events.length]);
+        evtIdx++;
+        // Keep feed from growing infinitely
+        if(feed.children.length > 8) feed.lastElementChild.remove();
+      }, 3500);
+    }
+
+    loadAll();
+    setTimeout(() => { initMap(); pushActivityFeed(); }, 500);
+  </script>
+</body>
+</html>

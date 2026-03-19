@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hospital Portal — JeevanDrop</title>
+  <meta name="description" content="Hospital blood request portal — find the nearest compatible donors instantly."/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="global.css" />
+  <script src="global.js"></script>
+</head>
+<body class="text-slate-900 dark:text-white min-h-screen overflow-x-hidden transition-colors duration-300">
+  <nav class="fixed top-0 w-full z-50 glass border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C12 2 4 10 4 15a8 8 0 0 0 16 0C20 10 12 2 12 2z"/>
+        </svg>
+        <span class="font-black text-xl tracking-tight dark:text-white">Jeevan<span class="text-red-600">Drop</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
+        <a href="index.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_home">Home</a>
+        <a href="donor.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_donor">Donor Portal</a>
+        <a href="hospital.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_hospital">Hospital Portal</a>
+        <a href="chatbot.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_ai">AI Assistant</a>
+        <a href="dashboard.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="about.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_about">About</a>
+        <a href="contact.html" class="nav-link hover:text-slate-900 dark:hover:text-white transition-colors" data-i18n="nav_contact">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400" title="Toggle Dark Mode">
+          <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button onclick="toggleLanguage()" class="text-xs font-bold px-2 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400" title="Switch Language">EN/HI</button>
+        <a href="auth.html" class="btn-outline px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:text-white" data-i18n="nav_login">Login</a>
+        <a href="emergency.html" class="btn-primary px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 text-white" data-i18n="nav_sos">🚨 SOS</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-10 pt-10">
+      <h1 class="text-4xl font-black text-slate-900 dark:text-white" data-i18n="hospital_title">Hospital <span class="text-blood-500">Portal</span></h1>
+      <p class="text-slate-500 mt-2 dark:text-slate-400" data-i18n="hospital_subtitle">Submit a blood request and instantly find the nearest compatible donors.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-8">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="glass rounded-2xl p-8">
+          <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span data-i18n="request_form_title">Blood Request Form</span>
+          </h2>
+
+          <button id="demo-btn" class="btn-demo w-full py-3 rounded-xl font-semibold text-sm mb-6 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5">
+            <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+            🚨 <span data-i18n="demo_emergency_btn">Simulate Emergency: O- Critical</span>
+          </button>
+
+          <form id="requestForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="label_hospital">Requesting Hospital *</label>
+              <select id="f-hospital" class="input-field w-full rounded-xl px-4 py-3 text-sm">
+                <option value="">Select hospital</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="label_blood_group">Blood Group Required *</label>
+              <select id="f-blood" class="input-field w-full rounded-xl px-4 py-3 text-sm">
+                <option value="">Select blood group</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2" data-i18n="label_units">Units Needed</label>
+                <input id="f-units" type="number" value="1" min="1" max="10" class="input-field w-full rounded-xl px-4 py-3 text-sm"/>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2" data-i18n="label_urgency">Urgency</label>
+                <select id="f-urgency" class="input-field w-full rounded-xl px-4 py-3 text-sm">
+                  <option>Normal</option>
+                  <option>Urgent</option>
+                  <option>Critical</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-semibold text-sm" data-i18n="btn_find_donors">
+              Find Nearest Donors →
+            </button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-6">
+          <h3 class="font-bold mb-4 text-sm">Blood Type Compatibility</h3>
+          <div id="compat-info" class="space-y-2 text-xs text-slate-500">
+            <p>Select a blood group above to see compatible donor types.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 space-y-6">
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              AI Shortage Prediction (14-Day)
+            </h2>
+            <span id="ai-alert-badge" class="hidden text-xs px-3 py-1 rounded-full bg-red-500/20 text-red-400 font-bold border border-red-500/30 animate-pulse"></span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="predictChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-6" id="map-panel">
+          <h2 class="text-lg font-bold mb-4">Donor Location Map</h2>
+          <div id="result-map"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold" id="results-title">Top Matching Donors</h2>
+            <span id="results-badge" class="hidden text-xs px-3 py-1 rounded-full bg-green-500/15 text-green-400 font-semibold"></span>
+          </div>
+          <div id="donor-results" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[500px] overflow-y-auto pr-2">
+            <script>
+              const hospSkeleton = `<div class="rounded-2xl p-5 border border-slate-100 bg-slate-50/50 flex flex-col gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="skeleton w-12 h-12 rounded-full"></div>
+                  <div class="flex-1 space-y-2">
+                    <div class="skeleton w-32 h-4"></div>
+                    <div class="skeleton w-20 h-3"></div>
+                  </div>
+                </div>
+                <div class="skeleton w-full h-10 rounded-xl"></div>
+              </div>`;
+              document.write(hospSkeleton.repeat(4));
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000';
+    const compatMap = {
+      'A+':['A+','A-','O+','O-'], 'A-':['A-','O-'],
+      'B+':['B+','B-','O+','O-'], 'B-':['B-','O-'],
+      'AB+':['A+','A-','B+','B-','AB+','AB-','O+','O-'], 'AB-':['A-','B-','AB-','O-'],
+      'O+':['O+','O-'], 'O-':['O-']
+    };
+    const bloodColors = { 'A+':'#e63946','A-':'#c0392b','B+':'#e67e22','B-':'#d35400','AB+':'#8e44ad','AB-':'#6c3483','O+':'#27ae60','O-':'#1e8449' };
+
+    let resultMap;
+    let mapMarkers = [];
+
+    function clearMapMarkers() { if (resultMap) mapMarkers.forEach(m => resultMap.removeLayer(m)); mapMarkers = []; }
+
+    function initMap() {
+      if (resultMap) return;
+      resultMap = L.map('result-map').setView([12.9716, 77.5946], 12);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(resultMap);
+    }
+
+    function makeIcon(color) {
+      return L.divIcon({ 
+        className: '', 
+        iconAnchor: [16, 32], 
+        popupAnchor: [0, -32],
+        html: `
+        <div class="marker-container">
+          <div class="marker-pulse" style="background: ${color}44"></div>
+          <svg class="drop-marker" viewBox="0 0 100 100" style="fill: ${color}">
+            <path d="M50 10 C50 10 20 50 20 70 a30 30 0 0 0 60 0 C80 50 50 10 50 10z"/>
+          </svg>
+        </div>` 
+      });
+    }
+
+    async function loadHospitals() {
+      let hospitals = [];
+      try {
+        const res = await apiFetch(`${API}/api/hospitals`);
+        if (res && res.ok) {
+          hospitals = await res.json();
+        }
+        if (!Array.isArray(hospitals) || hospitals.length === 0) {
+          hospitals = getMockHospitals();
+        }
+      } catch (err) {
+        console.warn("Using mock hospitals due to error", err);
+        hospitals = getMockHospitals();
+      }
+      
+      const sel = document.getElementById('f-hospital');
+      if (sel) {
+        sel.innerHTML = '<option value="">Select hospital</option>';
+        hospitals.forEach(h => {
+          const opt = document.createElement('option');
+          opt.value = h.id; opt.textContent = h.name; opt.dataset.lat = h.lat; opt.dataset.lng = h.lng;
+          sel.appendChild(opt);
+        });
+      }
+    }
+
+    document.getElementById('f-blood').addEventListener('change', e => {
+      const bg = e.target.value;
+      const info = document.getElementById('compat-info');
+      if (!bg) { info.innerHTML = '<p>Select a blood group above to see compatible donor types.</p>'; return; }
+      const types = compatMap[bg] || [];
+      info.innerHTML = `<p class="text-slate-700 font-semibold mb-2">${bg} recipients can receive from:</p>` +
+        types.map(t => `<span class="inline-block mr-2 mb-1 px-3 py-1 rounded-full text-xs font-bold" style="background:${bloodColors[t] || '#e63946'}15;color:${bloodColors[t] || '#e63946'};border:1px solid ${bloodColors[t] || '#e63946'}30">${t}</span>`).join('');
+    });
+
+    document.getElementById('demo-btn').addEventListener('click', () => {
+      document.getElementById('f-hospital').selectedIndex = 1;
+      document.getElementById('f-blood').value = 'O-';
+      document.getElementById('f-urgency').value = 'Critical';
+      document.getElementById('f-units').value = '2';
+      document.getElementById('f-blood').dispatchEvent(new Event('change'));
+      document.getElementById('requestForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+
+    document.getElementById('requestForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const hospital_id = document.getElementById('f-hospital').value;
+      const blood_group = document.getElementById('f-blood').value;
+      const units = document.getElementById('f-units').value;
+      const urgency = document.getElementById('f-urgency').value;
+
+      if (!hospital_id || !blood_group) {
+        showError('Please select a hospital and blood group.'); return;
+      }
+
+      showLoading();
+      clearMapMarkers();
+
+      try {
+        const res = await apiFetch(`${API}/api/request`, {
+          method: 'POST',
+          body: JSON.stringify({ hospital_id: parseInt(hospital_id), blood_group, units: parseInt(units), urgency })
+        });
+        if (!res || !res.ok) throw new Error();
+        const data = await res.json();
+        renderResults(data, urgency);
+      } catch { renderMockResults(blood_group, urgency); }
+    });
+
+    function showLoading() {
+      document.getElementById('donor-results').innerHTML = `
+        <div class="space-y-3">
+          ${[1,2,3].map(() => `<div class="h-20 rounded-xl pulse-loading" style="background:rgba(255,255,255,0.04)"></div>`).join('')}
+        </div>`;
+    }
+
+    function renderResults(data, urgency) {
+      if (!resultMap) initMap();
+      const donors = data.top_donors || [];
+      const badge = document.getElementById('results-badge');
+      badge.textContent = `${donors.length} donor(s) found`; badge.classList.remove('hidden');
+
+      if (data.hospital) {
+        const hm = L.marker([data.hospital.lat, data.hospital.lng], {
+          icon: L.divIcon({ className:'', iconAnchor:[16,16], html:`<div style="width:32px;height:32px;background:#3b82f6;border:2px solid white;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;">🏥</div>` })
+        }).addTo(resultMap).bindPopup(`<b>${data.hospital.name}</b>`);
+        mapMarkers.push(hm);
+      }
+
+      if (!donors.length) {
+        document.getElementById('donor-results').innerHTML = '<p class="text-center text-white/40 py-8 text-sm">No compatible donors found in the area.</p>';
+        return;
+      }
+
+      document.getElementById('donor-results').innerHTML = donors.map((d, i) => {
+        const col = bloodColors[d.blood_group] || '#e63946';
+        const m = L.marker([d.lat, d.lng], { icon: makeIcon(col, i+1) }).addTo(resultMap)
+          .bindPopup(`<b>#${i+1} ${d.name}</b><br/>🩸 ${d.blood_group}<br/>📍 ${d.distance_km} km away<br/>📞 ${d.phone}`);
+        mapMarkers.push(m);
+        return `
+          <div class="donor-result-card rounded-xl p-4 mb-3 ${urgency === 'Critical' ? 'bg-red-50' : 'bg-slate-50'} border border-slate-100">
+            <div class="flex items-center gap-4">
+              <div class="rank-badge flex-shrink-0" style="background:${col}15;color:${col};border:2px solid ${col}30">#${i+1}</div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-slate-800">${d.name}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:${col}15;color:${col}">${d.blood_group}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">📍 ${d.address}</p>
+                <div class="flex items-center gap-4 mt-2">
+                  <span class="text-xs font-semibold text-green-600">📏 ${d.distance_km} km away</span>
+                  <a href="tel:${d.phone}" class="text-xs text-blood-500 hover:underline">📞 ${d.phone}</a>
+                </div>
+              </div>
+              <button class="flex-shrink-0 text-xs px-3 py-1.5 rounded-lg font-semibold transition-all bg-blood-500 text-white hover:bg-blood-600 shadow-sm" onclick="alert('📳 Alert sent to ${d.name}!\nThey will be notified immediately.')">Alert →</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (mapMarkers.length > 0) {
+        const group = L.featureGroup(mapMarkers);
+        resultMap.fitBounds(group.getBounds().pad(0.15));
+      }
+    }
+
+    function renderMockResults(blood_group, urgency) {
+      const mock = { top_donors: [
+        {name:'Vikram Singh',blood_group:'O-',phone:'8861234567',address:'Whitefield',lat:12.9698,lng:77.7500,distance_km:5.2},
+        {name:'Sneha Gupta',blood_group:'O-',phone:'9988776655',address:'MG Road',lat:12.9751,lng:77.6061,distance_km:8.7},
+      ], hospital: {name:'Selected Hospital',lat:12.9716,lng:77.5946} };
+      renderResults(mock, urgency);
+    }
+
+    function showError(msg) {
+      document.getElementById('donor-results').innerHTML = `<div class="text-center py-8 text-red-400 text-sm">${msg}</div>`;
+    }
+
+    function getMockHospitals() {
+      return [
+        {id:1,name:'Manipal Hospital',lat:12.9716,lng:77.6412},
+        {id:2,name:'Fortis Hospital',lat:12.8956,lng:77.5980},
+        {id:3,name:'Narayana Health',lat:12.8121,lng:77.6847},
+        {id:4,name:"St. John's Medical Centre",lat:12.9290,lng:77.6215},
+      ];
+    }
+
+    let transitMarker = null;
+
+    function initSocket() {
+      try {
+        if (typeof io === 'undefined') return;
+        const socket = io(API);
+        socket.on('connect', () => console.log('WebSocket Connected'));
+        socket.on('donor_location', (data) => {
+          if (!resultMap) initMap();
+          if (!transitMarker) {
+            transitMarker = L.marker([data.lat, data.lng], {
+              icon: L.divIcon({ className:'', iconAnchor:[16,16], html:`<div class="w-8 h-8 bg-green-500 rounded-full border-2 border-white flex items-center justify-center text-sm shadow-[0_0_15px_rgba(34,197,94,0.8)] animate-pulse">🚑</div>` })
+            }).addTo(resultMap).bindPopup(`<b>Live Transit</b><br/>Donor dispatched.`);
+            mapMarkers.push(transitMarker);
+          } else {
+            transitMarker.setLatLng([data.lat, data.lng]);
+          }
+          resultMap.panTo([data.lat, data.lng]);
+        });
+      } catch (err) { console.warn("Socket.io init failed", err); }
+    }
+
+    async function loadPredictiveChart() {
+      try {
+        const res = await apiFetch(`${API}/api/predict_shortage`);
+        let data;
+        if (res && res.ok) {
+          data = await res.json();
+        }
+        
+        if (!data || !data.forecasts || Object.keys(data.forecasts).length === 0) {
+          // Fallback mock data for chart if API fails or returns empty
+          data = {
+            dates: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            forecasts: {
+              'O-': [50, 45, 40, 35, 30, 25, 20],
+              'O+': [100, 95, 105, 110, 100, 98, 102],
+              'A+': [70, 75, 80, 85, 90, 95, 100]
+            },
+            critical_alert: "AI Warning: Low O- reserves projected."
+          };
+        }
+        
+        if (data.critical_alert) {
+          const badge = document.getElementById('ai-alert-badge');
+          if (badge) {
+            badge.textContent = data.critical_alert;
+            badge.classList.remove('hidden');
+          }
+        }
+
+        const canv = document.getElementById('predictChart');
+        if (!canv) return;
+        const ctx = canv.getContext('2d');
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: data.dates,
+            datasets: [
+              { label: 'O- (Critical)', data: data.forecasts['O-'], borderColor: '#e63946', backgroundColor: 'rgba(230,57,70,0.1)', fill: true, tension: 0.4, borderWidth: 2 },
+              { label: 'O+ (Stable)', data: data.forecasts['O+'], borderColor: '#3b82f6', backgroundColor: 'transparent', borderDash: [5,5], tension: 0.4, borderWidth: 2 },
+              { label: 'A+ (Growing)', data: data.forecasts['A+'], borderColor: '#10b981', backgroundColor: 'transparent', tension: 0.4, borderWidth: 2 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: 'rgba(30,41,59,0.7)' } } },
+            scales: {
+              x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: 'rgba(30,41,59,0.5)' } },
+              y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: 'rgba(30,41,59,0.5)' }, min: 0 }
+            }
+          }
+        });
+      } catch (err) { console.error("Chart error", err); }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      loadPredictiveChart();
+      loadHospitals();
+      initSocket();
+      
+      // Ensure map is correctly sized even if initialized in an initially hidden container
+      setTimeout(() => {
+        if (resultMap) resultMap.invalidateSize();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
